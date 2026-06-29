@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌤️ আজকের আবহাওয়া · window twist</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0b2b44 0%, #1b4f72 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 3.5rem 3.5rem 2.5rem 2.5rem;
+            padding: 2.5rem 2.8rem;
+            max-width: 620px;
+            width: 100%;
+            box-shadow: 0 30px 45px -15px rgba(0,0,0,0.6), inset 0 2px 5px rgba(255,255,255,0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: 0.3s ease;
+            color: #f0f9ff;
+        }
+        h1 {
+            font-weight: 600;
+            font-size: 2.4rem;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.3rem;
+            color: #ffffff;
+            text-shadow: 0 4px 12px rgba(0,20,40,0.5);
+        }
+        .subhead {
+            opacity: 0.8;
+            font-weight: 300;
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            border-left: 3px solid #ffd966;
+            padding-left: 1rem;
+            color: #d4edff;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            margin-bottom: 2.2rem;
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .field label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+            color: #b6d9f0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .field input {
+            padding: 0.9rem 1.2rem;
+            border-radius: 60px;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 400;
+            outline: 2px solid transparent;
+            transition: 0.2s;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .field input:focus {
+            outline: 2px solid #ffd966;
+            background: rgba(255, 255, 255, 0.25);
+            border-color: #ffd966;
+        }
+        .field input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: 300;
+        }
+        .field input[type="date"] {
+            color-scheme: dark;
+            cursor: pointer;
+        }
+        .field input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.9);
+            cursor: pointer;
+        }
+        .btn {
+            background: #ffd966;
+            border: none;
+            padding: 1rem 1.8rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1.3rem;
+            color: #0b2b44;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            box-shadow: 0 10px 20px -8px rgba(0,0,0,0.4);
+            transition: 0.2s;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            border: 1px solid rgba(255,215,0,0.4);
+            letter-spacing: 0.5px;
+        }
+        .btn:hover {
+            background: #ffe48f;
+            transform: scale(1.02);
+            box-shadow: 0 14px 25px -8px #00000066;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .output-area {
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(4px);
+            border-radius: 2.2rem;
+            padding: 1.8rem 2rem;
+            margin-top: 2rem;
+            min-height: 100px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 4px 12px rgba(0,0,0,0.2);
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .weather-result {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+        .weather-result .highlight {
+            font-weight: 600;
+            color: #ffd966;
+        }
+        .weather-result .emoji-big {
+            font-size: 2.4rem;
+            margin-right: 0.6rem;
+        }
+        .weather-result .date-badge {
+            background: rgba(255, 215, 0, 0.15);
+            padding: 0.2rem 1rem;
+            border-radius: 50px;
+            display: inline-block;
+            font-size: 0.8rem;
+            border: 1px solid #ffd96655;
+            backdrop-filter: blur(2px);
+            margin-top: 0.4rem;
+        }
+        .placeholder-text {
+            opacity: 0.6;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: #c7e2f5;
+        }
+        .footer-note {
+            margin-top: 1.8rem;
+            font-size: 0.75rem;
+            text-align: center;
+            opacity: 0.5;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 1.2rem;
+            color: #b0d0e8;
+        }
+        .error {
+            color: #ffb3b3;
+            background: rgba(200, 50, 50, 0.2);
+            border-radius: 60px;
+            padding: 0.3rem 1.2rem;
+            display: inline-block;
+            border: 1px solid #ff888855;
+        }
+        @media (max-width: 480px) {
+            .card { padding: 1.8rem 1.2rem; }
+            h1 { font-size: 1.9rem; }
+            .btn { font-size: 1.1rem; padding: 0.8rem 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>
+            <span>🌦️</span> আজকের আবহাওয়া
+        </h1>
+        
+
+        <div class="input-group">
+            <div class="field">
+                <label for="placeInput">📍 স্থান (city name)</label>
+                <input type="text" id="placeInput" placeholder="ঢাকা, London, Tokyo..." value="Dhaka">
+            </div>
+            <div class="field">
+                <label for="dateInput">📅 তারিখ</label>
+                <input type="date" id="dateInput">
+            </div>
+            <button class="btn" id="getWeatherBtn">
+                <span>🔍</span> আবহাওয়া দেখি
+            </button>
+        </div>
+
+        <div class="output-area" id="outputArea">
+            <div class="weather-result" id="weatherDisplay">
+                <span class="placeholder-text">
+                    <span>☁️</span> স্থান ও তারিখ দিয়ে চেক করুন
+                </span>
+            </div>
+        </div>
+        <div class="footer-note">
+            © 2026 আজকের আবহাওয়া Weather App . Developed by Sifatul Jannat. All rights reserved.
+        </div>
+    </div>
+    <script>
+        (function() {
+            const placeInput = document.getElementById('placeInput');
+            const dateInput = document.getElementById('dateInput');
+            const getWeatherBtn = document.getElementById('getWeatherBtn');
+            const weatherDisplay = document.getElementById('weatherDisplay');
+
+            // ---------- helper: today's date as YYYY-MM-DD ----------
+            function getTodayDateStr() {
+                const today = new Date();
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                const day = String(today.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+
+            // ---------- set default date = today ----------
+            dateInput.value = getTodayDateStr();
+
+            // ---------- dummy weather data (by city & date) ----------
+            // এখানে realistic weather data ফেরত দেয়া হয় (date অনুযায়ী ভিন্ন)
+            function fetchWeather(place, dateStr) {
+                return new Promise((resolve, reject) => {
+                    // Simulate network delay
+                    setTimeout(() => {
+                        if (!place || place.trim() === '') {
+                            reject(new Error('❌ স্থানের নাম দিন'));
+                            return;
+                        }
+                        // check if date is valid
+                        if (!dateStr || dateStr === '') {
+                            reject(new Error('❌ তারিখ নির্বাচন করুন'));
+                            return;
+                        }
+
+                        // ---------- TWIST: if date == today ----------
+                        const todayStr = getTodayDateStr();
+                        if (dateStr === todayStr) {
+                            // "look at your window!! etto olos hole to hobe na😎"
+                            resolve({
+                                isToday: true,
+                                message: '🔆 Look at the window!! <br> এত অলস হলে তো হবে না 😎',
+                                place: place,
+                                date: dateStr
+                            });
+                            return;
+                        }
+
+                        // ---------- otherwise generate random weather for other dates ----------
+                        // use place & date to seed deterministic randomness (but we keep it varied)
+                        const seed = (place + dateStr).split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+                        const rand = (min, max) => Math.floor((seed * 9301 + 49297) % 233280 / 233280 * (max - min + 1)) + min;
+                        // but we want variety : use additional pseudo random based on time
+                        const extraRand = (min, max) => {
+                            const now = Date.now();
+                            const mix = (seed * 9301 + 49297 + now) % 233280;
+                            return Math.floor((mix / 233280) * (max - min + 1)) + min;
+                        };
+
+                        const conditions = [
+                            { emoji: '☀️', text: 'পরিষ্কার আকাশ', temp: '২৮°C' },
+                            { emoji: '⛅', text: 'আংশিক মেঘলা', temp: '২৪°C' },
+                            { emoji: '☁️', text: 'মেঘলা', temp: '২১°C' },
+                            { emoji: '🌧️', text: 'বৃষ্টি', temp: '১৮°C' },
+                            { emoji: '⛈️', text: 'বজ্রপাত সহ বৃষ্টি', temp: '১৬°C' },
+                            { emoji: '🌤️', text: 'হালকা রোদ', temp: '২৬°C' },
+                            { emoji: '🌥️', text: 'মেঘলা সাথে রোদ', temp: '২৩°C' },
+                            { emoji: '🌦️', text: 'বিক্ষিপ্ত বৃষ্টি', temp: '২০°C' },
+                        ];
+                        const idx = extraRand(0, conditions.length - 1);
+                        const weather = conditions[idx];
+                        // make it a little different based on place (just for fun)
+                        const placePrefix = place.trim().slice(0, 3).toUpperCase();
+                        resolve({
+                            isToday: false,
+                            place: place,
+                            date: dateStr,
+                            weather: weather,
+                            extra: `🌡️ ${weather.temp} · ${placePrefix}`
+                        });
+                    }, 450);
+                });
+            }
+
+            // ---------- render weather result ----------
+            function renderWeatherResult(data) {
+                if (data.isToday) {
+                    // twist message
+                    weatherDisplay.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                            <span style="font-size: 2.8rem;">👀</span>
+                            <span style="font-size: 1.6rem; font-weight: 500;">${data.message}</span>
+                        </div>
+                        <div style="margin-top: 0.8rem; display: flex; gap: 1.2rem; flex-wrap: wrap; align-items: center;">
+                            <span class="date-badge">📅 আজ ${data.date}</span>
+                            <span class="date-badge">📍 ${data.place}</span>
+                        </div>
+                    `;
+                } else {
+                    // normal weather output
+                    const w = data.weather;
+                    weatherDisplay.innerHTML = `
+                        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem;">
+                            <span style="font-size: 3rem;">${w.emoji}</span>
+                            <span style="font-size: 1.8rem; font-weight: 500;">${w.text}</span>
+                        </div>
+                        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.8rem;">
+                            <span class="date-badge">🌡️ ${w.temp}</span>
+                            <span class="date-badge">📍 ${data.place}</span>
+                            <span class="date-badge">📅 ${data.date}</span>
+                            ${data.extra ? `<span class="date-badge">✨ ${data.extra}</span>` : ''}
+                        </div>
+                    `;
+                }
+            }
+
+            // ---------- handle error ----------
+            function showError(errMsg) {
+                weatherDisplay.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 0.8rem; color: #ffbaba;">
+                        <span style="font-size: 2rem;">⚠️</span>
+                        <span style="font-weight: 400;">${errMsg}</span>
+                    </div>
+                `;
+            }
+
+            // ---------- main action ----------
+            function handleWeatherRequest() {
+                const place = placeInput.value.trim();
+                const date = dateInput.value;
+
+                if (!place) {
+                    showError('দয়া করে একটি স্থান লিখুন (যেমন: ঢাকা)');
+                    return;
+                }
+                if (!date) {
+                    showError('দয়া করে একটি তারিখ নির্বাচন করুন');
+                    return;
+                }
+
+                // set loading state
+                weatherDisplay.innerHTML = `<span class="placeholder-text"><span>⏳</span> আবহাওয়া খোঁজা হচ্ছে...</span>`;
+
+                fetchWeather(place, date)
+                    .then(data => {
+                        renderWeatherResult(data);
+                    })
+                    .catch(err => {
+                        showError(err.message || 'কিছু একটা ভুল হয়েছে! আবার চেষ্টা করুন।');
+                    });
+            }
+
+            // ---------- event listeners ----------
+            getWeatherBtn.addEventListener('click', handleWeatherRequest);
+
+            // hit Enter on any input field
+            document.querySelectorAll('input').forEach(input => {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        getWeatherBtn.click();
+                    }
+                });
+            });
+
+            // ---------- (optional) auto show weather on load? ----------
+            // but we want a clean start: show placeholder only
+            // However, if user wants they can click button.
+            // I'll keep the placeholder as is.
+        })();
+    </script>
+</body>
+</html>
